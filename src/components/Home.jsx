@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useGetAllProductsQuery } from '../features/productApi';
 import './Home.css';
 import { addToCart, logout } from '../features/cartSlice';
+import { Link } from 'react-router-dom';
 import { formatName, formatPrice, imageUrl, sorters } from '../utils';
 import Registration from './auth/Registration';
 import Login from './auth/Login';
@@ -87,6 +88,7 @@ const Home = (props) => {
   return (
     <div className='home-container'>
       <Navbar>
+        {props.isAdmin && <Link className='orders-link' to='/orders'>Orders</Link>}
         <button className='logout-btn' onClick={()=>handleLogoutClick()}>Logout</button>
       </Navbar>
       {featured && (

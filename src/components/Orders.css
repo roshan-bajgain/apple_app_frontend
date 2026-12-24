@@ -1,0 +1,77 @@
+.orders-container {
+    padding-bottom: 72px;
+}
+
+.orders-container h1 {
+    padding: 40px 0 24px;
+    font-size: 40px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.orders-container table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.orders-container th,
+.orders-container td {
+    padding: 16px 20px;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.orders-container th {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.orders-container td {
+    border-top: 1px solid var(--line);
+}
+
+/* On phones each order becomes a labelled block */
+@media (max-width: 700px) {
+    .orders-container h1 {
+        padding-top: 28px;
+        font-size: 34px;
+    }
+
+    .orders-container thead {
+        display: none;
+    }
+
+    .orders-container table,
+    .orders-container tbody,
+    .orders-container tr {
+        display: block;
+    }
+
+    .orders-container tr {
+        padding: 14px 16px;
+    }
+
+    .orders-container tr + tr {
+        border-top: 1px solid var(--line);
+    }
+
+    .orders-container td {
+        display: grid;
+        grid-template-columns: 84px minmax(0, 1fr);
+        padding: 3px 0;
+        border: 0;
+    }
+
+    .orders-container td > * {
+        grid-column: 2;
+    }
+
+    .orders-container td::before {
+        content: attr(data-label);
+        color: var(--muted);
+    }
+}

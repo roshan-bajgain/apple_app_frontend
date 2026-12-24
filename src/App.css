@@ -77,6 +77,12 @@ img {
     background: var(--accent-dark);
 }
 
+.cart-checkout button:disabled,
+.auth form button:disabled {
+    background: var(--muted);
+    cursor: default;
+}
+
 a.btn {
     display: inline-flex;
     align-items: center;

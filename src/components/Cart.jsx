@@ -1,14 +1,17 @@
-import React from 'react'
+import React, { useState } from 'react'
+import axios from 'axios';
+import { toast } from 'react-toastify';
 import './Cart.css'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link } from 'react-router-dom';
-import { addToCart, clearCart, decreaseCart, removeFromCart } from '../features/cartSlice';
+import { addToCart, clearCart, decreaseCart, orderPlaced, removeFromCart } from '../features/cartSlice';
 import { formatName, formatPrice, imageUrl } from '../utils';
 import Navbar from './Navbar';
 
 const Cart = (props) => {
   const cart = useSelector((state)=>state.cart);
   const dispatch = useDispatch();
+  const [placingOrder, setPlacingOrder] = useState(false);
 
   const hanldeRemoveFromCart = (cartItem)=> {
     dispatch(removeFromCart(cartItem));
@@ -23,6 +26,18 @@ const Cart = (props) => {
 
   const clearAllCart = ()=> {
     dispatch(clearCart())
+  }
+
+  const placeOrder = ()=> {
+    setPlacingOrder(true);
+    const items = cart.cartItems.map(item => ({ menu_item_id: item.id, quantity: item.cartQuantity }));
+    axios.post("http://localhost:3000/api/v1/orders", { items }, { withCredentials: true }).then(response => {
+      dispatch(orderPlaced());
+      toast.success(`Order #${response.data.id} is placed`, { position: "bottom-left" });
+    }).catch(error => {
+      const message = error.response?.data?.errors?.[0] || "Your order could not be placed. Please try again.";
+      toast.error(message, { position: "bottom-left" });
+    }).finally(() => setPlacingOrder(false));
   }
   return (
     <div className='cart-container'>
@@ -65,7 +80,7 @@ const Cart = (props) => {
               <span className='amount'>{formatPrice(cart.cartTotalAmount)}</span>
             </div>
             <p>Free shipping Available</p>
-            <button>Payment</button>
+            <button onClick={()=> placeOrder()} disabled={placingOrder}>{placingOrder ? 'Placing order…' : 'Payment'}</button>
             <div className='continue-shopping'>
               <Link to="/">Continue shopping</Link>
             </div>

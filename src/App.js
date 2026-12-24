@@ -5,12 +5,12 @@ import "react-toastify/dist/ReactToastify.css";
 import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { ToastContainer } from 'react-toastify';
-import Navbar from './components/Navbar';
 import Cart from './components/Cart';
 import Home from './components/Home';
 import NotFound from './components/NotFound';
 import Orders from './components/Orders';
 import { login } from './features/cartSlice';
+import { API_URL } from './api';
 
 class App extends Component {
   
@@ -29,7 +29,7 @@ class App extends Component {
   }
 
   checkLoginStatus() {
-    axios.get("http://localhost:3000/logged_in",{ withCredentials: true}).then(response => {
+    axios.get(`${API_URL}/logged_in`,{ withCredentials: true}).then(response => {
       console.log("logged in?", response);
       if(response.data.logged_in &&  this.state.loggedInStatus ==="NOT_LOGGED_IN"){
         this.setState({

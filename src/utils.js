@@ -1,3 +1,5 @@
+import { API_URL } from './api';
+
 const rupees = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 
 // The API sends prices as strings such as "88000.0".
@@ -11,7 +13,7 @@ export const formatName = (name = '') =>
     .replace(/\biphone\b/gi, 'iPhone');
 
 export const imageUrl = (product) =>
-  product?.image?.url ? `http://localhost:3000${product.image.url}` : null;
+  product?.image?.url ? `${API_URL}${product.image.url}` : null;
 
 // Higher model numbers first, then Pro Max, Pro and the standard model.
 const modelRank = ({ name }) => {

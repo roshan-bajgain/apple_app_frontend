@@ -8,6 +8,7 @@ import Navbar from './components/Navbar';
 import Cart from './components/Cart';
 import Home from './components/Home';
 import NotFound from './components/NotFound';
+import Orders from './components/Orders';
 
 export default class App extends Component {
   
@@ -83,8 +84,9 @@ export default class App extends Component {
         <BrowserRouter>
           <ToastContainer/>
           <Routes>
-            <Route path="/" element={<Home loginPage={this.state.loginPage} handleLogin={this.handleLogin} loggedInStatus={this.state.loggedInStatus} handleLogout={this.handleLogout} handleSessions= {this.handleSessions} />} />
+            <Route path="/" element={<Home isAdmin={Boolean(this.state.user.admin)} loginPage={this.state.loginPage} handleLogin={this.handleLogin} loggedInStatus={this.state.loggedInStatus} handleLogout={this.handleLogout} handleSessions= {this.handleSessions} />} />
             <Route path='/cart' element={<Cart loggedInStatus={this.state.loggedInStatus} />} />
+            <Route path='/orders' element={<Orders />} />
             <Route path='/not-found' element={<NotFound />} />
             <Route path='*' element={<Navigate to='/not-found' />} />
           </Routes>

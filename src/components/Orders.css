@@ -1,0 +1,23 @@
+.orders-container {
+    padding: 2rem 4rem;
+}
+
+.orders-container h2 {
+    margin: 1rem 0;
+}
+
+.orders-container table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.orders-container th, .orders-container td {
+    padding: 0.75rem 0.5rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid rgb(187, 187, 187);
+}
+
+.orders-link {
+    margin-left: 1rem;
+}

@@ -4,7 +4,7 @@ import { useDispatch } from 'react-redux';
 import { useGetAllProductsQuery } from '../features/productApi';
 import styles from './Home.css';
 import { addToCart, logout } from '../features/cartSlice';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Registration from './auth/Registration';
 import Login from './auth/Login';
 import Navbar from './Navbar';
@@ -57,6 +57,7 @@ const Home = (props) => {
       { props.loggedInStatus == "LOGGED_IN" && (<div>
         <Navbar />
         <button className='logout-btn' onClick={()=>handleLogoutClick()}>Logout</button>
+        {props.isAdmin && <Link className='orders-link' to='/orders'>Orders</Link>}
         <h2 className='head'>New Arrivals</h2>
         <div className='products'>
           {data?.map(product=> <div key={product.id} className='product'>

@@ -76,6 +76,10 @@ const cartSlice = createSlice({
             })
             localStorage.setItem(state.email+"_cartItems", JSON.stringify(state.cartItems))
         },
+        orderPlaced(state){
+            state.cartItems = [];
+            localStorage.setItem(state.email+"_cartItems", JSON.stringify(state.cartItems))
+        },
         getTotals(state, action){
             let {total, quantity} = state.cartItems.reduce((cartTotal, cartItem)=>{
                 const {price, cartQuantity} = cartItem;
@@ -95,6 +99,6 @@ const cartSlice = createSlice({
     },
 });
 
-export const { addToCart, removeFromCart, decreaseCart, clearCart, getTotals, logout} = cartSlice.actions;
+export const { addToCart, removeFromCart, decreaseCart, clearCart, getTotals, logout, orderPlaced} = cartSlice.actions;
 export const cartReducer = cartSlice.reducer;
 export default cartSlice.reducer;

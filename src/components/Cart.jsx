@@ -1,14 +1,17 @@
-import React from 'react'
+import React, { useState } from 'react'
+import axios from 'axios';
+import { toast } from 'react-toastify';
 import styles from './Cart.css'
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux'
 import { Link } from 'react-router-dom';
-import { addToCart, clearCart, decreaseCart, getTotals, removeFromCart } from '../features/cartSlice';
+import { addToCart, clearCart, decreaseCart, getTotals, orderPlaced, removeFromCart } from '../features/cartSlice';
 import Navbar from './Navbar';
 
 const Cart = (props) => {
   const cart = useSelector((state)=>state.cart);
   const dispatch = useDispatch();
+  const [placingOrder, setPlacingOrder] = useState(false);
   useEffect(()=>{
     dispatch(getTotals());
   },[cart, dispatch]);
@@ -26,6 +29,18 @@ const Cart = (props) => {
 
   const clearAllCart = ()=> {
     dispatch(clearCart())
+  }
+
+  const placeOrder = ()=> {
+    setPlacingOrder(true);
+    const items = cart.cartItems.map(item => ({ menu_item_id: item.id, quantity: item.cartQuantity }));
+    axios.post("http://localhost:3000/api/v1/orders", { items }, { withCredentials: true }).then(response => {
+      dispatch(orderPlaced());
+      toast.success(`Order #${response.data.id} is placed`, { position: "bottom-left" });
+    }).catch(error => {
+      const message = error.response?.data?.errors?.[0] || "Your order could not be placed. Please try again.";
+      toast.error(message, { position: "bottom-left" });
+    }).finally(() => setPlacingOrder(false));
   }
   return (
     <div className='cart-container'>
@@ -79,7 +94,7 @@ const Cart = (props) => {
               <span className='amount'>Rs.{cart.cartTotalAmount}</span>
             </div>
             <p>Free shipping Available</p>
-            <button>Payment</button>
+            <button onClick={()=> placeOrder()} disabled={placingOrder}>Payment</button>
             <div className='continue-shopping'>
               <Link to="/">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-arrow-left-circle-fill" viewBox="0 0 16 16">

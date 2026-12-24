@@ -1,7 +1,6 @@
 import React, { Component } from 'react'
 import axios from 'axios';
-import Registration from './Registration';
-import styles from './Login.css';
+import './Auth.css';
 
 export default class Login extends Component{
     constructor(props){
@@ -10,7 +9,8 @@ export default class Login extends Component{
         this.state = {
             email: "",
             password: "",
-            loginErrors: ""
+            loginErrors: "",
+            submitting: false
         }
 
         this.handleSubmit = this.handleSubmit.bind(this);
@@ -23,6 +23,8 @@ export default class Login extends Component{
         });
     }
     handleSubmit(event){
+        event.preventDefault();
+        this.setState({ loginErrors: "", submitting: true });
         const {
             email,
             password,
@@ -37,27 +39,31 @@ export default class Login extends Component{
         {withCredentials: true}
         )
         .then(response => {
-            console.log("res from login", response)
-            if(response.data.logged_in){ //this help to redirect to cart page.
+            if(response.data.logged_in){ // shows the shop
                 this.props.handleSuccessfulAuth(response.data);
+            } else {
+                this.setState({ loginErrors: "That email and password don't match. Try again.", submitting: false });
             }
         })
         .catch(error => {
             console.log("Login error", error);
+            this.setState({ loginErrors: "We couldn't log you in. Please try again in a moment.", submitting: false });
         });
-        event.preventDefault();
     }
     render(){
+        const { email, password, loginErrors, submitting } = this.state;
         return(
-            <div className='login-page'>
-            <div className='login-container'>
-                <form onSubmit={this.handleSubmit}>
-                    <input type='email' name='email' placeholder='Email' value={this.state.email} onChange={this.handleChange} required/><br></br>
-                    <input type='password' name='password' placeholder='Password' value={this.state.password} onChange={this.handleChange} required /><br></br>
-                    <button type='submit'>Login</button>
-                </form>
-            </div>
-            </div>
+            <form onSubmit={this.handleSubmit}>
+                <h1>Log in</h1>
+                <label>Email
+                    <input type='email' name='email' autoComplete='email' value={email} onChange={this.handleChange} required/>
+                </label>
+                <label>Password
+                    <input type='password' name='password' autoComplete='current-password' value={password} onChange={this.handleChange} required />
+                </label>
+                {loginErrors && <p className='auth-error' role='alert'>{loginErrors}</p>}
+                <button type='submit' disabled={submitting}>{submitting ? 'Logging in…' : 'Log in'}</button>
+            </form>
         )
     }
 }

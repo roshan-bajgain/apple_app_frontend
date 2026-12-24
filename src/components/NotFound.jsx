@@ -1,12 +1,14 @@
 import React from 'react'
-import styles from './NotFound.css';
+import { Link } from 'react-router-dom';
+import './NotFound.css';
 
 const NotFound = () => {
   return (
-    <div className='notfound'>
-        <h2>404</h2>
-        <p>Page not found</p>
-    </div>
+    <main className='notfound'>
+        <h1>Page not found</h1>
+        <p>This page doesn't exist or has moved.</p>
+        <Link to="/" className='btn'>Go to the shop</Link>
+    </main>
   )
 }
 

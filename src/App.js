@@ -86,7 +86,7 @@ class App extends Component {
     return (
       <div className="App">
         <BrowserRouter>
-          <ToastContainer/>
+          <ToastContainer autoClose={2000}/>
           <Routes>
             <Route path="/" element={<Home isAdmin={Boolean(this.state.user.admin)} loginPage={this.state.loginPage} handleLogin={this.handleLogin} loggedInStatus={this.state.loggedInStatus} handleLogout={this.handleLogout} handleSessions= {this.handleSessions} />} />
             <Route path='/cart' element={<Cart loggedInStatus={this.state.loggedInStatus} />} />

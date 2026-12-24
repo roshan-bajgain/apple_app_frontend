@@ -1,5 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import {toast} from "react-toastify";
+import { formatName } from "../utils";
 
 const email = localStorage.getItem("emailAddress") || "";
 
@@ -34,13 +35,10 @@ const cartSlice = createSlice({
             );
             if(itemIndex >= 0) {
                 state.cartItems[itemIndex].cartQuantity += 1;
-                toast.info(`Increase ${action.payload.name} cart quantity`,{
-                    position: "bottom-left"
-                })
             } else {
                 const tempProduct = {...action.payload, cartQuantity: 1};
                 state.cartItems.push(tempProduct); //push(product) but we are getting product form action.payload
-                toast.success(`${action.payload.name} is added to cart`,{
+                toast.success(`${formatName(action.payload.name)} is added to cart`,{
                     position: "bottom-left"
                 })
             }   
@@ -52,7 +50,7 @@ const cartSlice = createSlice({
             )
             state.cartItems = nextCartItems;
             localStorage.setItem(state.email+"_cartItems",JSON.stringify(state.cartItems))
-            toast.error(`${action.payload.name} is removed from cart`,{
+            toast.info(`${formatName(action.payload.name)} is removed from cart`,{
                 position: "bottom-left"
             })
         },
@@ -62,15 +60,12 @@ const cartSlice = createSlice({
             )
             if(state.cartItems[itemIndex].cartQuantity>1){
                 state.cartItems[itemIndex].cartQuantity -= 1;
-                toast.info(`Decrease ${action.payload.name} cart Quantity`,{
-                    position: "bottom-left"
-                });
             } else if(state.cartItems[itemIndex].cartQuantity === 1){
                 const nextCartItems = state.cartItems.filter(
                     cartItem => cartItem.id !== action.payload.id
                 )
                 state.cartItems = nextCartItems;
-                toast.error(`${action.payload.name} is removed from cart`,{
+                toast.info(`${formatName(action.payload.name)} is removed from cart`,{
                     position: "bottom-left"
                 })
             }
@@ -78,7 +73,7 @@ const cartSlice = createSlice({
         },
         clearCart(state, action){
             state.cartItems = [];
-            toast.error(`All the cart is cleared`,{
+            toast.info(`Your cart is empty`,{
                 position: "bottom-left"
             })
             localStorage.setItem(state.email+"_cartItems", JSON.stringify(state.cartItems))

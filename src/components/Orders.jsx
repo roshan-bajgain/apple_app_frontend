@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import axios from 'axios';
-import { Link } from 'react-router-dom';
+import Navbar from './Navbar';
+import { formatName, formatPrice } from '../utils';
 import './Orders.css';
 
 const Orders = () => {
@@ -15,11 +16,12 @@ const Orders = () => {
 
   return (
     <div className='orders-container'>
-      <Link to="/">Back to shop</Link>
-      <h2>Orders</h2>
-      {error && <p>{error}</p>}
-      {!error && !orders && <p>Loading...</p>}
-      {orders?.length === 0 && <p>No orders yet</p>}
+      <Navbar />
+      <main className='wrap'>
+      <h1>Orders</h1>
+      {error && <p role='alert'>{error}</p>}
+      {!error && !orders && <p>Loading orders…</p>}
+      {orders?.length === 0 && <p>No orders yet.</p>}
       {orders?.length > 0 && (
         <table>
           <thead>
@@ -34,23 +36,24 @@ const Orders = () => {
           <tbody>
             {orders.map(order => (
               <tr key={order.id}>
-                <td>#{order.id}</td>
-                <td>
+                <td data-label="Order">#{order.id}</td>
+                <td data-label="Placed by">
                   {order.user.full_name && <div>{order.user.full_name}</div>}
                   <div>{order.user.email}</div>
                 </td>
-                <td>
+                <td data-label="Items">
                   {order.items.map(item => (
-                    <div key={item.id}>{item.name} x {item.quantity}</div>
+                    <div key={item.id}>{formatName(item.name)} × {item.quantity}</div>
                   ))}
                 </td>
-                <td>Rs.{Number(order.total)}</td>
-                <td>{new Date(order.created_at).toLocaleString()}</td>
+                <td data-label="Total">{formatPrice(order.total)}</td>
+                <td data-label="Date">{new Date(order.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
+      </main>
     </div>
   );
 };

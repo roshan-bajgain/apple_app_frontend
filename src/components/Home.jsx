@@ -9,6 +9,7 @@ import { formatName, formatPrice, imageUrl, sorters } from '../utils';
 import Registration from './auth/Registration';
 import Login from './auth/Login';
 import Navbar from './Navbar';
+import { API_URL } from '../api';
 
 const Home = (props) => {
   const {data,error,isLoading,refetch} = useGetAllProductsQuery();
@@ -25,7 +26,7 @@ const Home = (props) => {
   };
 
   const handleLogoutClick = () => {
-    axios.delete("http://localhost:3000/logout", {withCredentials: true}).then(response=>{
+    axios.delete(`${API_URL}/logout`, {withCredentials: true}).then(response=>{
       props.handleLogout();
       dispatch(logout())
     }).catch(error=>{
@@ -38,7 +39,7 @@ const Home = (props) => {
   }
 
   if (isLoading) {
-    return <p className='page-message' role='status'>Loading the shop…</p>;
+    return <p className='page-message' role='status'>Loading the shop… The first visit in a while can take about a minute.</p>;
   }
 
   if (error) {

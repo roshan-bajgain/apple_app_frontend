@@ -1,6 +1,7 @@
 import React, { Component } from 'react'
 import axios from 'axios';
 import './Auth.css';
+import { API_URL } from '../../api';
 
 export default class Login extends Component{
     constructor(props){
@@ -30,7 +31,7 @@ export default class Login extends Component{
             password,
         } = this.state;
 
-        axios.post("http://localhost:3000/sessions",{
+        axios.post(`${API_URL}/sessions`,{
             user: {
                 email: email,
                 password: password

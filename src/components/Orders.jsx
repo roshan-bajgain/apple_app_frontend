@@ -3,13 +3,14 @@ import axios from 'axios';
 import Navbar from './Navbar';
 import { formatName, formatPrice } from '../utils';
 import './Orders.css';
+import { API_URL } from '../api';
 
 const Orders = () => {
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(()=>{
-    axios.get("http://localhost:3000/api/v1/admin/orders", { withCredentials: true })
+    axios.get(`${API_URL}/api/v1/admin/orders`, { withCredentials: true })
       .then(response => setOrders(response.data))
       .catch(err => setError(err.response?.data?.errors?.[0] || "The orders could not be loaded."));
   },[]);

@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { addToCart, clearCart, decreaseCart, orderPlaced, removeFromCart } from '../features/cartSlice';
 import { formatName, formatPrice, imageUrl } from '../utils';
 import Navbar from './Navbar';
+import { API_URL } from '../api';
 
 const Cart = (props) => {
   const cart = useSelector((state)=>state.cart);
@@ -31,7 +32,7 @@ const Cart = (props) => {
   const placeOrder = ()=> {
     setPlacingOrder(true);
     const items = cart.cartItems.map(item => ({ menu_item_id: item.id, quantity: item.cartQuantity }));
-    axios.post("http://localhost:3000/api/v1/orders", { items }, { withCredentials: true }).then(response => {
+    axios.post(`${API_URL}/api/v1/orders`, { items }, { withCredentials: true }).then(response => {
       dispatch(orderPlaced());
       toast.success(`Order #${response.data.id} is placed`, { position: "bottom-left" });
     }).catch(error => {

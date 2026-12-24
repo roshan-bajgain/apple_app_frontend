@@ -1,6 +1,7 @@
 import React, { Component } from 'react'
 import axios from 'axios';
 import './Auth.css';
+import { API_URL } from '../../api';
 
 export default class Registration extends Component{
     constructor(props){
@@ -37,7 +38,7 @@ export default class Registration extends Component{
         }
         this.setState({ registrationErrors: "", submitting: true });
 
-        axios.post("http://localhost:3000/registrations",{
+        axios.post(`${API_URL}/registrations`,{
             user: {
                 email: email,
                 password: password,

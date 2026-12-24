@@ -1,11 +1,11 @@
-import React from 'react'
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import axios from 'axios'
+import { API_URL } from '../api';
 
 export const productsFetch = createAsyncThunk(
     "products/productsFetch",
     async()=>{
-            const respond = await axios.get("http://127.0.0.1:3000/api/v1/menu_items");
+            const respond = await axios.get(`${API_URL}/api/v1/menu_items`);
             return respond?.data;
     }
 )

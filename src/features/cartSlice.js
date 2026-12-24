@@ -4,13 +4,13 @@ import {toast} from "react-toastify";
 const email = localStorage.getItem("emailAddress") || "";
 
 // Retrieve cart items from local storage based on the email address
-const cartItems = localStorage.getItem(email + "_cartItems") ? JSON.parse(localStorage.getItem(email + "_cartItems")) : [];
+const loadCartItems = (email) => JSON.parse(localStorage.getItem(email + "_cartItems")) || [];
 
 const initialState = {
     cartTotalQualtity: 0,
     cartTotalAmount: 0,
     email: email,
-    cartItems: cartItems,
+    cartItems: loadCartItems(email),
 };
 
 const cartSlice = createSlice({
@@ -18,8 +18,15 @@ const cartSlice = createSlice({
     initialState,
     reducers:{
         logout(state) {
-            // Reset state to initial state
-            Object.assign(state, initialState);
+            // The saved cart stays in local storage for this user's next login
+            localStorage.removeItem("emailAddress");
+            Object.assign(state, { cartTotalQualtity: 0, cartTotalAmount: 0, email: "", cartItems: [] });
+        },
+        // Switch to the cart of the user who just logged in
+        login(state, action) {
+            state.email = action.payload;
+            state.cartItems = loadCartItems(action.payload);
+            cartSlice.caseReducers.getTotals(state);
         },
         addToCart(state, action){
             const itemIndex = state.cartItems.findIndex(
@@ -99,6 +106,6 @@ const cartSlice = createSlice({
     },
 });
 
-export const { addToCart, removeFromCart, decreaseCart, clearCart, getTotals, logout, orderPlaced} = cartSlice.actions;
+export const { addToCart, removeFromCart, decreaseCart, clearCart, getTotals, login, logout, orderPlaced} = cartSlice.actions;
 export const cartReducer = cartSlice.reducer;
 export default cartSlice.reducer;

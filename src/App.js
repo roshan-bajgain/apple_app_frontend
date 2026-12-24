@@ -3,14 +3,16 @@ import './App.css';
 import axios from 'axios';
 import "react-toastify/dist/ReactToastify.css";
 import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom';
+import { connect } from 'react-redux';
 import { ToastContainer } from 'react-toastify';
 import Navbar from './components/Navbar';
 import Cart from './components/Cart';
 import Home from './components/Home';
 import NotFound from './components/NotFound';
 import Orders from './components/Orders';
+import { login } from './features/cartSlice';
 
-export default class App extends Component {
+class App extends Component {
   
   constructor(){
 
@@ -35,6 +37,7 @@ export default class App extends Component {
           user: response.data.user
         })
         localStorage.setItem("emailAddress", response.data.user.email);
+        this.props.login(response.data.user.email);
       }else if(!response.data.logged_in && this.state.loggedInStatus === "LOGGED_IN"){
         this.setState({
           loggedInStatus: "NOT_LOGGED_IN",
@@ -75,6 +78,7 @@ export default class App extends Component {
       loginPage: true
     })
     localStorage.setItem("emailAddress", data.user.email);
+    this.props.login(data.user.email);
     console.log(this.state.user.email)
   }
 
@@ -96,4 +100,4 @@ export default class App extends Component {
   }
 }
 
-
+export default connect(null, { login })(App);

@@ -1,6 +1,6 @@
 import React, { Component } from 'react'
 import axios from 'axios';
-import styles from './Registration.css'
+import './Auth.css';
 
 export default class Registration extends Component{
     constructor(props){
@@ -10,7 +10,8 @@ export default class Registration extends Component{
             email: "",
             password: "",
             password_confirmation: "",
-            registrationErrors: ""
+            registrationErrors: "",
+            submitting: false
         }
 
         this.handleSubmit = this.handleSubmit.bind(this);
@@ -29,39 +30,56 @@ export default class Registration extends Component{
             password_confirmation
         } = this.state;
 
+        event.preventDefault();
+        if(password !== password_confirmation){
+            this.setState({ registrationErrors: "The two passwords don't match." });
+            return;
+        }
+        this.setState({ registrationErrors: "", submitting: true });
+
         axios.post("http://localhost:3000/registrations",{
             user: {
-                email: this.state.email,
-                password: this.state.password,
-                password_confirmation: this.state.password_confirmation
+                email: email,
+                password: password,
+                password_confirmation: password_confirmation
             }
         },
         {withCredentials: true}
         )
         .then(response => {
-            if(response.data.status === 'created'){ //this help to redirect to cart page.
+            if(response.data.status === 'created'){ // shows the shop
                 this.props.handleSuccessfulAuth(response.data);
+            } else {
+                this.setState({ registrationErrors: "We couldn't create your account. Please try again.", submitting: false });
             }
         })
         .catch(error => {
             console.log("registration error", error);
+            this.setState({
+                registrationErrors: error.response?.status === 422
+                    ? "We couldn't create your account. This email may already be registered."
+                    : "We couldn't create your account. Please try again in a moment.",
+                submitting: false
+            });
         });
-        event.preventDefault();
     }
     render(){
+        const { email, password, password_confirmation, registrationErrors, submitting } = this.state;
         return(
-            <>
-            <div className='registeration_container'>
-                <div className='jj'>
-                <form onSubmit={this.handleSubmit}>
-                    <input type='email' name='email' placeholder='Email' value={this.state.email} onChange={this.handleChange} required/>
-                    <input type='password' name='password' placeholder='Password' value={this.state.password} onChange={this.handleChange} required />
-                    <input type='password' name='password_confirmation' placeholder='Password confirmation' value={this.state.password_confirmation} onChange={this.handleChange} required />
-                    <button type='submit'>Register</button>
-                </form>
-                </div>
-            </div>
-            </>
+            <form onSubmit={this.handleSubmit}>
+                <h1>Create your account</h1>
+                <label>Email
+                    <input type='email' name='email' autoComplete='email' value={email} onChange={this.handleChange} required/>
+                </label>
+                <label>Password
+                    <input type='password' name='password' autoComplete='new-password' value={password} onChange={this.handleChange} required />
+                </label>
+                <label>Confirm password
+                    <input type='password' name='password_confirmation' autoComplete='new-password' value={password_confirmation} onChange={this.handleChange} required />
+                </label>
+                {registrationErrors && <p className='auth-error' role='alert'>{registrationErrors}</p>}
+                <button type='submit' disabled={submitting}>{submitting ? 'Creating account…' : 'Create account'}</button>
+            </form>
         )
     }
 }

@@ -1,79 +1,186 @@
-.home-container {
-    padding: 2rem 4rem;
-}
-.home-container .head {
-    font-size: 48px;
-    font-weight: 800;
+.page-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 100vh;
+    padding: 16px;
     text-align: center;
+    color: var(--muted);
+}
+
+.page-message h1 {
+    color: var(--ink);
+    font-size: 32px;
+    line-height: 1.1;
+}
+
+.home-container {
+    padding-bottom: 72px;
+}
+
+/* Newest phone: text on the dark side, its photo filling the other */
+.hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--ink);
+    color: #fff;
+}
+
+.hero-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 48px 32px 48px max(32px, calc((100vw - 1240px) / 2 + 32px));
+}
+
+.hero h1 {
+    font-size: clamp(34px, 5vw, 60px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+}
+
+.hero p {
+    margin-top: 16px;
+    color: #c6c8d0;
+    font-size: 18px;
+}
+
+.hero .hero-price {
+    margin-bottom: 24px;
+    color: #fff;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.hero img {
+    width: 100%;
+    height: clamp(340px, 42vw, 500px);
+    object-fit: cover;
+    object-position: 50% 12%;
+}
+
+.shop-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 48px 0 24px;
+}
+
+.shop-bar .head {
+    margin-right: auto;
+    font-size: 32px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.shop-bar input,
+.shop-bar select {
+    height: 44px;
+    padding: 0 16px;
+    border: 1px solid #8b8e98;
+    border-radius: 999px;
+    background: var(--surface);
+}
+
+.no-results {
+    padding: 48px 0;
+    color: var(--muted);
 }
 
 .products {
     display: grid;
-    justify-content: space-between;
-    grid-template-columns: auto auto auto;
-    margin-top: 2rem;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 24px;
 }
+
 .product {
-    width: 350px;
-    max-width: 100%;
-    height: 500px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    margin: 1rem auto;
-    padding: 1rem;
-    border-radius: 15px;
-    box-shadow: -5px -5px 10px 10px rgba(255,255,255, 0.5), 2px 2px 5px rgba(94,104,121,0.3);
-}
-.product img {
-    width: 80%;
-    margin-top: 1rem;
-    margin-left: auto;
-    margin-right: auto;
-}
-.product h3 {
-    text-align: center;
-    font-size: 25px;
-}
-.price {
-    text-align: center;
-    font-size: 20px;
+    overflow: hidden;
+    padding-bottom: 20px;
+    border-radius: var(--radius);
+    background: var(--surface);
 }
 
-.btn {
+.product-photo {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+}
+
+.product-photo img {
     width: 100%;
-    height: 45px;
-    border-radius: 5px;
-    margin-top: 1rem;
-    font-weight: 400;
-    border: none;
-    outline: none;
-    cursor: pointer;
-    background: #4b70e2;
-    color: whitesmoke;
-    letter-spacing: 1.15px;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+}
+
+.product:hover .product-photo img {
+    transform: scale(1.03);
+}
+
+.product h3 {
+    padding: 16px 20px 0;
     font-size: 20px;
+    line-height: 1.25;
 }
 
-/* .login-page {
-    margin-left: 275px;
-    padding: 5px 10px;
-    border-radius: 5px;
-    cursor: pointer;
-    width: 10%;
-} */
-
-/* .signup-page {
-    margin-left: 655px;
-    padding: 5px 10px;
-    border-radius: 5px;
-    cursor: pointer;
-} */
-
-.logout-btn {
-    padding: 5px;
-    border-radius: 5px;
+.product-description {
+    padding: 4px 20px 16px;
+    text-wrap: balance;
+    color: var(--muted);
+    font-size: 15px;
 }
-/* .status {
-    padding: 5px 0;
-} */
+
+.product-buy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding: 0 20px;
+}
+
+.price {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.product .btn {
+    min-height: 44px;
+    padding: 0 18px;
+    font-size: 15px;
+}
+
+@media (max-width: 640px) {
+    .hero {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-text {
+        padding: 32px 16px;
+    }
+
+    .hero img {
+        order: -1;
+        height: 300px;
+    }
+
+    .shop-bar {
+        padding-top: 32px;
+    }
+
+    .shop-bar .head {
+        width: 100%;
+    }
+
+    .shop-bar input {
+        flex: 1 1 140px;
+        min-width: 0;
+    }
+}

@@ -1,26 +1,26 @@
-import React from 'react'
+import React, { useState } from 'react'
 import axios from 'axios';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useGetAllProductsQuery } from '../features/productApi';
-import styles from './Home.css';
+import './Home.css';
 import { addToCart, logout } from '../features/cartSlice';
-import { useNavigate } from 'react-router-dom';
+import { formatName, formatPrice, imageUrl, sorters } from '../utils';
 import Registration from './auth/Registration';
 import Login from './auth/Login';
 import Navbar from './Navbar';
 
 const Home = (props) => {
-  const {data,error,isLoading} = useGetAllProductsQuery();
+  const {data,error,isLoading,refetch} = useGetAllProductsQuery();
+  const cartItems = useSelector((state)=>state.cart.cartItems);
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState('newest');
   const dispatch = useDispatch();
-  const navigate = useNavigate();
 
   const handleAddToCart = (product)=>{
     dispatch(addToCart(product))
-    navigate("./Cart"); // Navigate to the Cart page
   }
-  const handleSuccessfulAuth = (data) => { // after login it redirect to cartpage 
+  const handleSuccessfulAuth = (data) => {
     props.handleLogin(data);
-    // navigate('/');
   };
 
   const handleLogoutClick = () => {
@@ -36,43 +36,101 @@ const Home = (props) => {
     props.handleSessions(!props.loginPage);
   }
 
+  if (isLoading) {
+    return <p className='page-message' role='status'>Loading the shop…</p>;
+  }
+
+  if (error) {
+    return (
+      <div className='page-message' role='alert'>
+        <h1>The shop couldn't load</h1>
+        <p>We couldn't reach the server. Check your connection and try again.</p>
+        <button className='btn' onClick={refetch}>Try again</button>
+      </div>
+    );
+  }
+
+  const products = [...(data || [])].sort(sorters.newest);
+
+  if (props.loggedInStatus === "NOT_LOGGED_IN") {
+    return (
+      <main className='auth'>
+        <div className='auth-photos' aria-hidden='true'>
+          {products.filter(imageUrl).slice(0, 6).map(product=> (
+            <img key={product.id} src={imageUrl(product)} alt='' />
+          ))}
+        </div>
+        <div className='auth-panel'>
+          <p className='auth-brand'>Online Apple Shop</p>
+          {props.loginPage ? (
+            <>
+              <Login handleSuccessfulAuth={handleSuccessfulAuth}/>
+              <p className='auth-switch'>New here? <button onClick={handleSessions}>Create an account</button></p>
+            </>
+          ) : (
+            <>
+              <Registration handleSuccessfulAuth={handleSuccessfulAuth} />
+              <p className='auth-switch'>Already have an account? <button onClick={handleSessions}>Log in</button></p>
+            </>
+          )}
+        </div>
+      </main>
+    );
+  }
+
+  const featured = products[0];
+  const visible = products
+    .filter(product=> formatName(product.name).toLowerCase().includes(search.trim().toLowerCase()))
+    .sort(sorters[sort]);
+  const quantityInCart = (product)=> cartItems.find(item=> item.id === product.id)?.cartQuantity;
+
   return (
     <div className='home-container'>
-      {isLoading ? <p>Loading...</p> : error? <p>An error occur...</p>:
-      <>
-      { props.loggedInStatus == "NOT_LOGGED_IN" && (<div>
-        {!props.loginPage && (
-          <div>
-      <Registration handleSuccessfulAuth={handleSuccessfulAuth} />
-      <button className='login-page' onClick={()=>handleSessions()}>Login Page</button>
-      </div>
-        )}
-        {props.loginPage &&(
-          <div>
-      <Login handleSuccessfulAuth={handleSuccessfulAuth}/>
-      <button className='signup-page' onClick={()=>handleSessions()}>Signup Page</button>
-      </div>
-        )}
-      </div>)}
-      { props.loggedInStatus == "LOGGED_IN" && (<div>
-        <Navbar />
+      <Navbar>
         <button className='logout-btn' onClick={()=>handleLogoutClick()}>Logout</button>
-        <h2 className='head'>New Arrivals</h2>
-        <div className='products'>
-          {data?.map(product=> <div key={product.id} className='product'>
-            {product.image && (
-              <img src={`http://localhost:3000${product.image.url}`} alt={`Image of ${product.name}`} />
-            )}
-            <h3>{product.name}</h3>
-            <div className='details'>
-              <h4 className='price'>Price: {product.price}</h4>
-            </div>
-            <button className='btn' onClick={()=>handleAddToCart(product)}>Add to Cart</button>
-          </div>)}
-        </div>
-        </div>
+      </Navbar>
+      {featured && (
+        <section className='hero'>
+          <div className='hero-text'>
+            <h1>{formatName(featured.name)}</h1>
+            <p>{featured.description}</p>
+            <p className='hero-price'>{formatPrice(featured.price)}</p>
+            <button className='btn' onClick={()=>handleAddToCart(featured)}>Add to cart</button>
+          </div>
+          {imageUrl(featured) && <img src={imageUrl(featured)} alt={formatName(featured.name)} />}
+        </section>
       )}
-      </>}
+      <main className='wrap'>
+        <div className='shop-bar'>
+          <h2 className='head'>New arrivals</h2>
+          <input type='search' aria-label='Search phones' placeholder='Search phones' value={search} onChange={(event)=>setSearch(event.target.value)} />
+          <select aria-label='Sort by' value={sort} onChange={(event)=>setSort(event.target.value)}>
+            <option value='newest'>Newest first</option>
+            <option value='priceLow'>Price: low to high</option>
+            <option value='priceHigh'>Price: high to low</option>
+          </select>
+        </div>
+        {visible.length === 0 && (
+          <p className='no-results'>{search ? `No phones match "${search}".` : 'No phones in the shop yet.'}</p>
+        )}
+        <div className='products'>
+          {visible.map(product=> (
+            <article key={product.id} className='product'>
+              <div className='product-photo'>
+                {imageUrl(product) && <img src={imageUrl(product)} alt={formatName(product.name)} loading='lazy' />}
+              </div>
+              <h3>{formatName(product.name)}</h3>
+              <p className='product-description'>{product.description}</p>
+              <div className='product-buy'>
+                <span className='price'>{formatPrice(product.price)}</span>
+                <button className='btn' aria-label={`Add ${formatName(product.name)} to cart`} onClick={()=>handleAddToCart(product)}>
+                  {quantityInCart(product) ? `Add another (${quantityInCart(product)})` : 'Add to cart'}
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      </main>
     </div>
   )
 }

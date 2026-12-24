@@ -1,17 +1,14 @@
 import React from 'react'
-import styles from './Cart.css'
-import { useEffect } from 'react';
+import './Cart.css'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link } from 'react-router-dom';
-import { addToCart, clearCart, decreaseCart, getTotals, removeFromCart } from '../features/cartSlice';
+import { addToCart, clearCart, decreaseCart, removeFromCart } from '../features/cartSlice';
+import { formatName, formatPrice, imageUrl } from '../utils';
 import Navbar from './Navbar';
 
 const Cart = (props) => {
   const cart = useSelector((state)=>state.cart);
   const dispatch = useDispatch();
-  useEffect(()=>{
-    dispatch(getTotals());
-  },[cart, dispatch]);
 
   const hanldeRemoveFromCart = (cartItem)=> {
     dispatch(removeFromCart(cartItem));
@@ -30,68 +27,53 @@ const Cart = (props) => {
   return (
     <div className='cart-container'>
       <Navbar />
-      <h2 className='shop-cart'>Shopping Cart</h2>
+      <main className='wrap'>
+      <h1 className='shop-cart'>Your cart</h1>
       {cart.cartItems.length === 0 ? (
         <div className='start-shopping'>
-          <Link to="/">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-arrow-left-circle-fill" viewBox="0 0 16 16">
-          <path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0m3.5 7.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5z"/>
-          </svg>
-          <span>Start Shopping</span>
-          </Link>
-        </div>  
-      ):(<div>
-        <div className="titles">
-          <h3 className='product-title'>Product</h3>
-          <h3 className='prices'>Price</h3>
-          <h3 className='Qualtity'>Qualtity</h3>
-          <h3 className='total'>Total</h3>
+          <p>Your cart is empty.</p>
+          <Link to="/" className='btn'>Start shopping</Link>
         </div>
-        <div className='cart-items'>
-          {cart.cartItems?.map(cartItem =>(
-            <div className='cart-item' key={cartItem.id}>
-              <div className="cart-product">
-              <img src={`http://localhost:3000${cartItem.image.url}`} alt={`Image of ${cartItem.name}`} />
-                <div className='details'>
-                  <h3>{cartItem.name}</h3>
-                  <button onClick={()=>hanldeRemoveFromCart(cartItem)}>Remove</button>
+      ):(<div className='cart-layout'>
+        <div>
+          <ul className='cart-items'>
+            {cart.cartItems.map(cartItem =>(
+              <li className='cart-item' key={cartItem.id}>
+                {imageUrl(cartItem) ? <img src={imageUrl(cartItem)} alt='' /> : <span />}
+                <div className='cart-product'>
+                  <h2>{formatName(cartItem.name)}</h2>
+                  <p>{formatPrice(cartItem.price)} each</p>
+                  <button className='text-button' aria-label={`Remove ${formatName(cartItem.name)}`} onClick={()=>hanldeRemoveFromCart(cartItem)}>Remove</button>
                 </div>
-              </div>
-              <div className="cart-product-price">
-                Rs.{cartItem.price}
-              </div>
-              <div className="cart-product-qualtity">
-                <button onClick={()=> handleDecreaseCart(cartItem)}>-</button>
-                <div className="count">{cartItem.cartQuantity}</div>
-                <button onClick={()=> hanldeIncrease(cartItem)}>+</button>
-              </div>
-              <div className="cart-product-total-price">
-                Rs.{cartItem.price * cartItem.cartQuantity}
-              </div>
-            </div>
-          ))}
+                <div className='cart-product-qualtity'>
+                  <button aria-label={`One less ${formatName(cartItem.name)}`} onClick={()=> handleDecreaseCart(cartItem)}>−</button>
+                  <span className='count'>{cartItem.cartQuantity}</span>
+                  <button aria-label={`One more ${formatName(cartItem.name)}`} onClick={()=> hanldeIncrease(cartItem)}>+</button>
+                </div>
+                <div className='cart-product-total-price'>
+                  {formatPrice(cartItem.price * cartItem.cartQuantity)}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <button className='text-button clear-cart' onClick={()=> clearAllCart()}>Clear cart</button>
         </div>
         <div className="cart-summary">
-          <button className='clear-cart' onClick={()=> clearAllCart()}>Clear Cart</button>
           <div className="cart-checkout">
             <div className="subtotal">
               <span>Subtotal</span>
-              <span className='amount'>Rs.{cart.cartTotalAmount}</span>
+              <span className='amount'>{formatPrice(cart.cartTotalAmount)}</span>
             </div>
             <p>Free shipping Available</p>
             <button>Payment</button>
             <div className='continue-shopping'>
-              <Link to="/">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-arrow-left-circle-fill" viewBox="0 0 16 16">
-                <path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0m3.5 7.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5z"/>
-                </svg>
-                <span>Continue Shopping</span>
-              </Link>
-        </div>  
+              <Link to="/">Continue shopping</Link>
+            </div>
           </div>
         </div>
       </div>
       )}
+      </main>
     </div>
   );
 };
